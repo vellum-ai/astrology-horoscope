@@ -1,0 +1,22 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "astrology-horoscope",
+      "dependencies": {
+        "astronomy-engine": "^2.1.19",
+      },
+      "peerDependencies": {
+        "@vellumai/plugin-api": "^0.10.0",
+      },
+    },
+  },
+  "packages": {
+    "@vellumai/plugin-api": ["@vellumai/plugin-api@0.10.6", "", { "dependencies": { "zod": "4.3.6" } }, "sha512-YEX+/vmBVDWAvHdOnLusqEi/ZXcCJfO9zb3ryxhoRLOFF1NKK83TwNLuEjYwiGEvo5JnZs/mQjJ+t3bCZ27F/g=="],
+
+    "astronomy-engine": ["astronomy-engine@2.1.19", "", {}, "sha512-8yWKNf7UeNbH458h3sAJ6ZgAjE5jTXp/mNNRFoC20j2SHwZIjAQeEsBB2Q3uCFRaTCCJRv33K2XhkhZQMXoX6w=="],
+
+    "zod": ["zod@4.3.6", "", {}, "sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg=="],
+  }
+}

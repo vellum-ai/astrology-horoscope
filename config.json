@@ -1,0 +1,10 @@
+{
+  "houseSystem": "whole-sign",
+  "aspectOrbs": {
+    "conjunction": 8,
+    "sextile": 6,
+    "square": 8,
+    "trine": 8,
+    "opposition": 8
+  }
+}

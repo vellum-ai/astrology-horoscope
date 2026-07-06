@@ -1,0 +1,13 @@
+{
+  "name": "astrology-horoscope",
+  "version": "0.1.0",
+  "description": "Western tropical natal chart and transit computation for Vellum. Local ephemeris, no API keys.",
+  "license": "MIT",
+  "peerDependencies": {
+    "@vellumai/plugin-api": "^0.10.0"
+  },
+  "dependencies": {
+    "astronomy-engine": "^2.1.19"
+  },
+  "vellum": {}
+}
