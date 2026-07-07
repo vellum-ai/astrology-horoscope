@@ -1,6 +1,6 @@
 import type { ToolContext, ToolExecutionResult } from "@vellumai/plugin-api";
 import { computePlanetPositions } from "../src/ephemeris.js";
-import { computeAspects } from "../src/aspects.js";
+import { computeAspects, DEFAULT_ASPECT_ORBS } from "../src/aspects.js";
 import type { PlanetPosition, TransitData, PlanetName } from "../src/types.js";
 
 export default {
@@ -65,9 +65,7 @@ export default {
           house: p.house as number | undefined,
         }));
 
-        natalToTransitAspects = computeAspects(transitPlanets, natalPlanets, {
-          conjunction: 8, sextile: 6, square: 8, trine: 8, opposition: 8,
-        }, false);
+        natalToTransitAspects = computeAspects(transitPlanets, natalPlanets, DEFAULT_ASPECT_ORBS, false);
       }
 
       const transitData: TransitData = {

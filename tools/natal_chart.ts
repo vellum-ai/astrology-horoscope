@@ -1,8 +1,9 @@
 import type { ToolContext, ToolExecutionResult } from "@vellumai/plugin-api";
 import { computePlanetPositions, computeAscendant, computeMidheaven, toJulianDay } from "../src/ephemeris.js";
 import { computeWholeSignHouses, planetHouseNumber } from "../src/houses.js";
-import { computeAspects } from "../src/aspects.js";
+import { computeAspects, DEFAULT_ASPECT_ORBS } from "../src/aspects.js";
 import { makePlanetPosition } from "../src/zodiac.js";
+import { zonedTimeToUtc } from "../src/time.js";
 import type { NatalChart, PlanetPosition } from "../src/types.js";
 
 export default {
@@ -71,46 +72,9 @@ export default {
         };
       }
 
-      // Build a date in the given timezone, then convert to UTC.
-      // If timezone is provided, we create the date as if local, then adjust.
-      let dateUTC: Date;
-      if (timezone) {
-        // Create the date as UTC first, then compute the timezone offset.
-        const asUTC = new Date(Date.UTC(year, month - 1, day, hours, minutes, 0));
-        // Use Intl to get the offset for that timezone at that time.
-        const formatter = new Intl.DateTimeFormat("en-US", {
-          timeZone: timezone,
-          year: "numeric", month: "2-digit", day: "2-digit",
-          hour: "2-digit", minute: "2-digit", second: "2-digit",
-          hour12: false,
-        });
-        const parts = formatter.formatToParts(asUTC);
-        const tzYear = Number(parts.find(p => p.type === "year")?.value);
-        const tzMonth = Number(parts.find(p => p.type === "month")?.value);
-        const tzDay = Number(parts.find(p => p.type === "day")?.value);
-        const tzHour = Number(parts.find(p => p.type === "hour")?.value) % 24;
-        const tzMinute = Number(parts.find(p => p.type === "minute")?.value);
-        const tzSecond = Number(parts.find(p => p.type === "second")?.value);
-        // Reconstruct what the UTC time would have been
-        const asTZ = new Date(Date.UTC(tzYear, tzMonth - 1, tzDay, tzHour, tzMinute, tzSecond));
-        dateUTC = new Date(asUTC.getTime() - (asTZ.getTime() - asUTC.getTime()));
-        // Actually, simpler: asUTC is the UTC interpretation; asTZ is what the TZ wall clock reads.
-        // We want the UTC equivalent of the wall clock time in the given timezone.
-        // UTC = wall clock - offset; offset = asTZ_as_UTC - asUTC
-        // Wait, let me redo this properly:
-        // asUTC = the time if the wall clock were UTC (wrong)
-        // asTZ = reinterpreted as UTC from the timezone formatter (also not quite right)
-        // The correct approach: 
-        // We want: what UTC timestamp corresponds to "year-month-day hours:minutes" in `timezone`?
-        // Method: create a date that's "UTC(year, month, day, hours, minutes)" = asUTC
-        // Then find the timezone offset: format asUTC in the timezone, parse back, diff.
-        const tzAsUTC = Date.UTC(tzYear, tzMonth - 1, tzDay, tzHour, tzMinute, tzSecond);
-        const offset = tzAsUTC - asUTC.getTime();
-        dateUTC = new Date(asUTC.getTime() - offset);
-      } else {
-        // No timezone provided: treat as UTC.
-        dateUTC = new Date(Date.UTC(year, month - 1, day, hours, minutes, 0));
-      }
+      // Convert the birth wall-clock time to a UTC instant. Without a
+      // timezone, the wall-clock time is treated as UTC.
+      const dateUTC = zonedTimeToUtc(year, month, day, hours, minutes, timezone);
 
       // Compute planet positions.
       const planets = computePlanetPositions(dateUTC);
@@ -132,9 +96,7 @@ export default {
 
       // Compute natal aspects (planets to planets, plus asc and mc).
       const allPoints: PlanetPosition[] = [...planetsWithHouses, ascendant, midheaven];
-      const aspects = computeAspects(allPoints, allPoints, {
-        conjunction: 8, sextile: 6, square: 8, trine: 8, opposition: 8,
-      }, false);
+      const aspects = computeAspects(allPoints, allPoints, DEFAULT_ASPECT_ORBS, false);
 
       const chart: NatalChart = {
         birthData: {

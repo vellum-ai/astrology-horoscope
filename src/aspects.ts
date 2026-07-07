@@ -9,6 +9,15 @@ const ASPECT_ANGLES: Record<Aspect["type"], number> = {
   opposition: 180,
 };
 
+/** Default orb (degrees) allowed for each major aspect. */
+export const DEFAULT_ASPECT_ORBS: AspectOrbs = {
+  conjunction: 8,
+  sextile: 6,
+  square: 8,
+  trine: 8,
+  opposition: 8,
+};
+
 /**
  * Find all major aspects between two sets of planet positions.
  * For natal charts, both sets are the same (planets vs planets).
